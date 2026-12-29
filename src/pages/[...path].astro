@@ -1,0 +1,27 @@
+---
+import { paths, languages } from '../data/routes';
+import { projects } from '../data/projects';
+import Home from '../views/Home.astro';
+import Portfolio from '../views/Portfolio.astro';
+import Project from '../views/Project.astro';
+import Pricing from '../views/Pricing.astro';
+import Privacy from '../views/Privacy.astro';
+import Guide from '../views/Guide.astro';
+
+export function getStaticPaths() {
+  return languages.flatMap(lang => {
+    const links = paths[lang];
+    const params = (path: string) => ({ path: path.slice(1, -1) || undefined });
+    return [
+      ...Object.entries(links).map(([view, path]) => ({ params: params(path), props: { view } })),
+      ...projects.map(({ slug }, index) => ({
+        params: params(links.portfolio + slug + '/'), props: { view: 'project', index },
+      })),
+    ];
+  });
+}
+
+const { view, index = 0 } = Astro.props as { view: keyof typeof paths.pl | 'project'; index?: number };
+const View = { home: Home, pricing: Pricing, portfolio: Portfolio, privacy: Privacy, guide: Guide, project: Project }[view];
+---
+<View index={index} />

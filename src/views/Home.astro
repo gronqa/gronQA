@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Offer from '../components/Offer.astro';
+import About from '../components/About.astro';
+import FAQ from '../components/FAQ.astro';
+import Contact from '../components/Contact.astro';
+import { localize } from '../data/routes';
+
+const { t } = localize(Astro.url);
+const service = {
+  '@type': 'Service',
+  name: t('Projektowanie i tworzenie stron internetowych dla firm', 'Web design and development for small businesses'),
+  provider: { '@id': new URL('/#firma', Astro.site).href },
+  url: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+<Layout
+  title={t('Tworzenie stron internetowych dla firm | Michał Gronka', 'Small Business Web Design & Development | Michał Gronka')}
+  description={t('Projektuję i koduję strony www dla małych firm. Od 1 000 zł netto, bez obowiązkowego abonamentu. Zobacz realizacje i oblicz koszt swojej strony.', 'Work directly with a freelance web designer and developer. Explore live projects and estimate your website cost, starting at PLN 1,000 excl. VAT.')}
+  schema={[service]}
+>
+  <Hero />
+  <Work />
+  <Offer />
+  <About />
+  <FAQ />
+  <Contact />
+</Layout>

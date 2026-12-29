@@ -1,14 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import NotFound from '../components/NotFound.tsx';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
 ---
-
-<Layout title="404: Strona nie znaleziona" description="Strona, której szukasz, nie istnieje.">
-  <Navbar client:load />
-  <main class="min-h-screen flex items-center justify-center px-6 bg-grain">
-    <NotFound client:load />
-  </main>
-  <Footer client:visible />
+<Layout title="Nie znaleziono strony | gronka.pl" description="Wróć na stronę główną lub sprawdź moje realizacje." noindex>
+  <div class="wrap section">
+    <p class="eyebrow">Błąd 404</p>
+    <h1>Tu nic nie ma.</h1>
+    <p class="lead">Ten link jest nieaktualny albo w adresie jest literówka.</p>
+    <a class="button" href="/"><ArrowLeft /> Wróć na stronę główną</a>
+  </div>
 </Layout>
+<style>
+  .wrap { min-height: 65vh }
+  .lead { margin-block: 24px 32px }
+</style>

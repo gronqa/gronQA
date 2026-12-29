@@ -1,62 +1,110 @@
 ---
-interface Props {
-	title: string;
-	description?: string;
-	keywords?: string;
-}
-
-const { title, description, keywords } = Astro.props;
 import '../index.css';
+import { localize } from '../data/routes';
+const { en, lang, links, other, alternate, t } = localize(Astro.url);
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business } from '../data/business';
+import latin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import extended from '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  schema?: object[];
+  breadcrumb?: string;
+  image?: string;
+  imageAlt?: string;
+}
+const {
+  title, description, noindex = false, schema = [], breadcrumb,
+  image = t('/gronka.jpg', '/gronka-en.jpg'), imageAlt = t('Michał Gronka – strony internetowe dla firm', 'Michał Gronka – small business web design'),
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const socialImage = new URL(image, Astro.site).href;
+const companyId = new URL('/#firma', Astro.site).href;
+const websiteId = new URL('/#website', Astro.site).href;
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization', '@id': companyId,
+      logo: new URL('/favicon.png', Astro.site).href,
+      name: business.name, url: Astro.site!.href, telephone: business.telephone,
+      taxID: business.taxID, address: { '@type': 'PostalAddress', ...business.address },
+      image: new URL('/gronka.jpg', Astro.site).href,
+      founder: { '@type': 'Person', name: 'Michał Gronka' },
+    },
+    ...(canonical === Astro.site!.href ? [{
+      '@type': 'WebSite', '@id': websiteId, url: canonical,
+      name: 'gronka.pl', alternateName: 'Michał Gronka',
+      publisher: { '@id': companyId }, inLanguage: ['pl', 'en'],
+    }] : []),
+    {
+      '@type': 'WebPage', '@id': canonical + '#page',
+      name: title, description, url: canonical, inLanguage: lang,
+      isPartOf: { '@id': websiteId }, publisher: { '@id': companyId },
+      image: socialImage,
+    },
+    ...(breadcrumb ? [{
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', name: t('Strona główna', 'Home'), position: 1, item: new URL(links.home, Astro.site).href },
+        { '@type': 'ListItem', name: breadcrumb, position: 2, item: canonical },
+      ],
+    }] : []),
+    ...schema,
+  ],
+};
 ---
-
 <!doctype html>
-<html lang="pl">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
-		{description && <meta name="description" content={description} />}
-		{keywords && <meta name="keywords" content={keywords} />}
-
-		<!-- Open Graph / Facebook -->
-		<meta property="og:type" content="website" />
-		<meta property="og:url" content={Astro.url} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:image" content={new URL('/thumbnail.png', Astro.url)} />
-
-		<!-- Twitter -->
-		<meta property="twitter:card" content="summary_large_image" />
-		<meta property="twitter:url" content={Astro.url} />
-		<meta property="twitter:title" content={title} />
-		<meta property="twitter:description" content={description} />
-		<meta property="twitter:image" content={new URL('/thumbnail.png', Astro.url)} />
-
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Roboto+Condensed:wght@300;400;700&family=Roboto+Mono:wght@400;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-		
-		<script>
-			if (history.scrollRestoration) {
-				history.scrollRestoration = 'manual';
-			}
-		</script>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Michał Gronka" />
+    <meta name="theme-color" content="#f8f9f4" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    {[latin, extended].map(font => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
+    {noindex ? <meta name="robots" content="noindex,follow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <>
+      <link rel="alternate" hreflang={lang} href={canonical} />
+      <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site).href} />
+      <link rel="alternate" hreflang="x-default" href={en ? new URL(alternate, Astro.site).href : canonical} />
+    </>}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={t('pl_PL', 'en_GB')} />
+    <meta property="og:locale:alternate" content={t('en_GB', 'pl_PL')} />
+    <meta property="og:site_name" content="gronka.pl" />
+    <meta property="og:url" content={noindex ? new URL(links.home, Astro.site).href : canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />}
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">{t('Przejdź do treści', 'Skip to content')}</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>
+      import { observe } from '../lib/events';
+      if (import.meta.env.MODE === 'preview' || import.meta.env.DEV) {
+        import('../lib/preview').then(({ attachPreview }) => attachPreview()).catch(() => {}).finally(observe);
+      } else {
+        observe();
+      }
+    </script>
+  </body>
 </html>
-
-<style is:global>
-	:root {
-		--brand-green: #12C841;
-	}
-	
-	html {
-		font-family: 'Inter', system-ui, sans-serif;
-		background: #1A1F21;
-		color: white;
-	}
-</style>

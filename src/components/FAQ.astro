@@ -1,0 +1,44 @@
+---
+import Plus from '@lucide/astro/icons/plus';
+import { localize } from '../data/routes';
+const { t, en, links } = localize(Astro.url);
+const questions = en ? [
+  ['What do you need for a quote?', 'A short description of your business, your services and what you want visitors to do is enough. Links to your current site or examples you like are welcome.'],
+  ['Can we work together remotely?', 'Yes. Send your brief and materials online. I’ll share a preview so you can review it on your own phone and computer before we launch. If you have a deadline, include it in your message.'],
+  ['How long will my website take?', 'The schedule depends on the number of pages, features and whether your copy and photos are ready. I’ll give you a timeframe with the quote.'],
+  ['Do I need a subscription?', 'No. You pay once for the build and receive the source code. Domain and hosting renewals are ongoing expenses. You can pay your provider directly or choose a care plan. Prices are in Polish złoty (PLN) and exclude VAT.'],
+  ['Can I keep my existing domain?', 'Yes, if you have access to it. Before launch we’ll check the registrar, which page URLs need to stay the same and whether you use email on that domain.'],
+  ['What does basic SEO include?', 'Page titles and descriptions, a clear heading structure, internal links, image descriptions, a sitemap, mobile layouts and performance checks. Ongoing SEO and new content are separate services.'],
+] : [
+  ['Co przygotować do wyceny?', 'Wystarczy kilka zdań o firmie, lista usług i informacja, co odwiedzający ma zrobić na stronie. Jeśli masz już stronę lub podobają Ci się konkretne przykłady, podeślij linki. Nie potrzebujesz gotowego projektu.'],
+  ['Czy możemy pracować zdalnie?', 'Tak. Opis projektu i materiały możesz przesłać online. Przed publikacją podeślę Ci link do podglądu, żeby dało się sprawdzić stronę na własnym telefonie i komputerze oraz zgłosić poprawki.'],
+  ['Ile trwa zrobienie strony?', 'Najwięcej zależy od liczby podstron, dodatkowych funkcji i tego, czy masz już zdjęcia i teksty. Po pierwszej rozmowie podam Ci termin razem z wyceną. Jeśli zależy Ci na konkretnej dacie, napisz o niej w wiadomości.'],
+  ['Czy muszę płacić abonament?', 'Nie. Za wykonanie strony płacisz raz i otrzymujesz kod źródłowy. Domena i hosting wymagają odnowienia zgodnie z cennikiem dostawcy. Możesz zająć się tym samodzielnie albo wybrać jeden z moich pakietów opieki.'],
+  ['Czy mogę zachować obecną domenę?', 'Tak, jeśli masz do niej dostęp. Przed publikacją ustalimy, gdzie jest zarejestrowana domena, które adresy podstron trzeba zachować i czy korzystasz z poczty w tej domenie.'],
+  ['Co obejmują podstawy SEO?', 'Dbam o tytuły i opisy podstron, logiczny układ nagłówków, linki wewnętrzne, opisy zdjęć i mapę strony. Dostosowuję stronę do telefonów i optymalizuję czas ładowania. Stałe pozycjonowanie i tworzenie nowych treści to osobny zakres prac.'],
+];
+---
+<section id="faq" class="section">
+  <div class="wrap faq">
+    <div>
+      <p class="eyebrow">FAQ</p>
+      <h2>{t('Częste pytania', 'Common questions')}</h2>
+      <a class="text-link" href={links.guide}>{t('Wizytówka czy strona firmowa?', 'One page or several?')} →</a>
+    </div>
+    <div class="questions">
+      {questions.map(([question, answer]) => <details>
+        <summary>{question} <Plus class="toggle" size={22} /></summary>
+        <p>{answer}</p>
+      </details>)}
+    </div>
+  </div>
+</section>
+<style>
+  .faq { display: grid; grid-template-columns: 35% 56%; justify-content: space-between; gap: 32px }
+  .text-link { margin-top: 16px }
+  .questions { border-bottom: 1px solid var(--line) }
+  details { border-top: 1px solid var(--line) }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 24px; font-weight: 600; font-size: clamp(18px, 1.6vw, 23px); letter-spacing: -.035em; line-height: 1.25 }
+  details p { padding: 0 22px 26px 0; color: var(--muted); font-size: 17px; line-height: 1.65; text-wrap: pretty }
+  @media(max-width: 900px) { .faq { grid-template-columns: 1fr } }
+</style>

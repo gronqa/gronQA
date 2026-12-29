@@ -1,0 +1,33 @@
+---
+import Brand from './Brand.astro';
+import { business } from '../data/business';
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+import { localize } from '../data/routes';
+const { t, links } = localize(Astro.url);
+const { name, taxID, regon, address } = business;
+---
+<footer>
+  <div class="wrap bottom">
+    <Brand />
+    <div>
+      <p>© {new Date().getFullYear()} {name}</p>
+      <p>{address.streetAddress}, {address.postalCode} {address.addressLocality}</p>
+      <p>NIP {taxID} · REGON {regon}</p>
+    </div>
+    <a href={links.guide}>{t('Jaką stronę wybrać?', 'Which website do I need?')}</a>
+    <a href={links.privacy}>{t('Polityka prywatności', 'Privacy policy')}</a>
+    <a href="#top" class="circle" aria-label={t('Wróć na górę', 'Back to top')}><ArrowUp size={21}/></a>
+  </div>
+</footer>
+<style>
+  footer { background: var(--ink); color: #fff; border-top: 1px solid #fff3 }
+  .bottom { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; padding-block: 38px; font-size: 14px }
+  .bottom div { font-size: 13px; line-height: 1.65; color: #c9cac4; margin-right: auto }
+  .bottom > a:not(.brand):hover { color: var(--green) }
+  .bottom .circle { border-color: #fff5 }
+  @media(max-width: 800px) {
+    .bottom { gap: 18px }
+    .bottom div { flex-basis: 100% }
+    .circle { margin-left: auto }
+  }
+</style>

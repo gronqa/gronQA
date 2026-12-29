@@ -1,0 +1,60 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { localize } from '../data/routes';
+const { t, en } = localize(Astro.url);
+const steps = en ? [
+  ['Brief and quote', 'Tell me about your business and customers. We agree on the goal, the content we need, the timeline and the price.'],
+  ['Design and feedback', 'I share the proposed layout and design. We check how easily people can find your offer and reach you. I make changes based on your feedback.'],
+  ['Development and testing', 'I build your website for different screen sizes and test loading times, links and forms.'],
+  ['Launch and handover', 'Once you approve the site and we settle the invoice, I publish it on your domain and hand over the source files. Ongoing care is optional.'],
+] : [
+  ['Rozmowa i wycena', 'Opowiadasz mi o firmie i klientach. Ustalamy, jakie zadanie ma spełniać strona, co będzie potrzebne, ile to potrwa i ile zapłacisz.'],
+  ['Projekt i poprawki', 'Pokazuję układ strony i proponuję wygląd. Sprawdzamy, czy łatwo znaleźć ofertę i skontaktować się z Tobą. Wprowadzam Twoje uwagi.'],
+  ['Kod i testy', 'Buduję stronę, dostosowuję ją do różnych ekranów i sprawdzam szybkość wczytywania, linki oraz działanie formularzy.'],
+  ['Publikacja i przekazanie strony', 'Po Twojej akceptacji i rozliczeniu uruchamiam stronę pod docelowym adresem. Przekazuję Ci pliki źródłowe. Jeśli chcesz, zostaję, żeby opiekować się stroną.'],
+];
+---
+<section id="about" class="section">
+  <div class="wrap columns">
+    <div>
+      <p class="eyebrow">{t('O mnie', 'About me')}</p>
+      <h2>{t('Cześć, tu Michał!', 'Hi, I’m Michał!')}</h2>
+      <p class="lead">{t('Od pierwszej rozmowy po publikację pracujesz bezpośrednio ze mną. Cały projekt możemy zrobić zdalnie.', 'You work directly with me, from the first conversation to launch. We can do the whole project remotely.')}</p>
+      <p>{t('Nazywam się Michał Gronka. Od ponad pięciu lat pracuję w IT. Zaczynałem jako tester oprogramowania, później pracowałem jako analityk techniczny.', 'My name is Michał Gronka. I’ve worked in tech for over five years, first as a software tester and later as a technical analyst.')}</p>
+      <p>{t('Przy projektowaniu wciąż myślę jak tester. Czy na telefonie da się wygodnie obejrzeć apartament? Czy po sprawdzeniu lokalizacji gość od razu znajdzie numer do właściciela?', 'I still think like a tester. Can guests browse the apartment photos on their phone? Once they check the location, can they find the owner’s number without scrolling back up?')}</p>
+      <p>{t('Ukończyłem automatykę i robotykę na Politechnice Śląskiej.', 'I studied automation and robotics at the Silesian University of Technology.')}</p>
+      <div class="certificates">
+        <a class="text-link" href="https://drive.google.com/file/d/1MqEdcsv-CDcY-Bqvm3C7D8KIksJkEUhW/view" target="_blank" rel="noopener noreferrer">{t('Certyfikat ISTQB®', 'ISTQB® certificate')} <ArrowUpRight size={18}/></a>
+        <a class="text-link" href="https://certification.adobe.com/credential/verify/49cf0acc-38de-11f0-9b2a-42010a400fc3/linkedin" target="_blank" rel="noopener noreferrer">Adobe Commerce <ArrowUpRight size={18}/></a>
+      </div>
+    </div>
+    <div class="process">
+      <h3>{t('Jak wygląda współpraca?', 'How we’ll work together')}</h3>
+      <ol>
+        {steps.map(([title, detail], i) => <li>
+          <span aria-hidden="true">0{i + 1}</span>
+          <div><h4>{title}</h4><p>{detail}</p></div>
+        </li>)}
+      </ol>
+    </div>
+  </div>
+</section>
+<style>
+  section { background: var(--ink); color: var(--paper) }
+  .columns { display: grid; grid-template-columns: 42% 48%; justify-content: space-between }
+  p:not(.eyebrow) { color: #c1c4bc; margin-top: 18px; line-height: 1.7; max-width: 65ch }
+  p.lead { color: var(--paper); font-size: clamp(20px, 1.7vw, 26px); line-height: 1.45; margin: 26px 0 }
+  .certificates { display: flex; gap: 0 24px; flex-wrap: wrap; margin-top: 18px; color: var(--green); font-size: 15px }
+  h3 { margin-bottom: 32px }
+  ol { padding: 0; list-style: none }
+  li { border-top: 1px solid #fff3; padding-block: 23px; display: flex; gap: 26px }
+  li:last-child { padding-bottom: 0 }
+  li span { color: var(--green); font-weight: 540; padding-top: 3px; font-variant-numeric: tabular-nums }
+  h4 { font-size: 21px; font-weight: 600; letter-spacing: -.03em; margin: 0 }
+  li p:not(.eyebrow) { margin-top: 6px; line-height: 1.6 }
+  @media(max-width: 900px) {
+    .columns { grid-template-columns: 1fr; gap: 52px }
+    li { gap: 18px }
+    h3 { margin-bottom: 22px; font-size: 28px }
+  }
+</style>

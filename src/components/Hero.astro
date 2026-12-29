@@ -1,0 +1,84 @@
+---
+import Portrait from './Portrait.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { localize } from '../data/routes';
+const { en, links, t } = localize(Astro.url);
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+---
+<section id="hero">
+  <div class="wrap hero">
+    <div class="intro">
+      <div class="status">{t('Przyjmuję nowe zlecenia', 'Available for new projects')}</div>
+      <h1>{en ? <>Websites that<br /> turn visits into</> : <>Strony <b>www,</b><br /> które przyciągają</>}<br /> <span>{t('klientów.', 'enquiries.')}<svg viewBox="0 0 344 27" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M4 13Q152 -7 340 9L343 18Q170 9 2 26Z" />
+        <path d="M18 18Q139 -3 332 14Q191 8 17 23Z" />
+      </svg></span></h1>
+      <p class="lead">
+        {t('Projektuję i koduję strony internetowe dla małych firm. Pracuję zdalnie.', 'I design and build websites for small businesses. Work with me remotely.')} <strong>{t('Od 1 000 zł netto.', 'From PLN 1,000 excl. VAT.')}</strong>
+      </p>
+      <div class="actions">
+        <a href={links.pricing} class="button">{t('Oblicz koszt strony', 'Estimate your cost')} <ArrowUpRight size={23} /></a>
+        <a href="#realizacje" class="text-link">{t('Zobacz realizacje', 'View my work')} <ArrowDown size={19} /></a>
+      </div>
+    </div>
+    <div class="portrait"><Portrait /></div>
+  </div>
+</section>
+<style>
+  #hero { overflow: clip; border-bottom: 1px solid var(--line) }
+  .hero { display: grid; grid-template-columns: 55% 45%; align-items: center; position: relative }
+  .intro { padding-block: clamp(56px, 5.2vw, 82px) clamp(64px, 5.8vw, 90px); z-index: 1 }
+  .status {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    letter-spacing: -.02em;
+    font-weight: 560;
+    gap: 12px;
+    margin-bottom: clamp(22px, 2vw, 32px);
+  }
+  .status::before {
+    content: ''; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--green-deep); box-shadow: 0 0 0 5px #64e87840; margin-left: 5px;
+  }
+  h1 { font-size: min(5.96vw, 87px); letter-spacing: -.045em; font-weight: 720; line-height: 1.015; text-wrap: wrap }
+  h1 b { font-weight: inherit; letter-spacing: -.025em }
+  h1 span { position: relative; isolation: isolate }
+  h1 svg { position: absolute; left: 0; width: 100%; height: .28em; bottom: -.035em; z-index: -1; fill: var(--green); animation: mark .52s .08s cubic-bezier(.44,.07,.29,1) backwards }
+  @keyframes mark { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+  .lead { max-width: 24.7em; margin: clamp(28px, 2.25vw, 36px) 25px 0 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5 }
+  .lead strong { font-weight: 650; color: var(--ink) }
+  .actions { display: flex; gap: clamp(24px, 2.4vw, 36px); align-items: center; margin-top: clamp(26px, 2.5vw, 40px) }
+  .portrait { align-self: end; width: 104%; margin-left: -3% }
+  @media(max-width: 1080px) {
+    .actions { gap: 20px }
+    .actions .button { font-size: 15px; padding: 14px 18px; gap: 10px; min-height: 52px }
+    .actions .text-link { font-size: 15px; gap: 6px }
+    .portrait { width: 112%; margin-left: -10% }
+  }
+  @media(min-width: 761px) and (max-width: 910px) {
+    .actions { flex-wrap: wrap; gap: 10px 22px }
+    .intro { padding-block: 42px }
+    .lead { font-size: 16px; margin-right: 36px }
+    .portrait { width: 116%; margin-left: -11% }
+    .actions .button { padding: 12px 14px; gap: 6px }
+    .actions a { font-size: 14px !important }
+  }
+  @media(max-width: 760px) {
+    .hero { display: block; max-width: 540px }
+    .intro { padding: 44px 0 0 }
+    .status { font-size: 13px; margin-bottom: 21px }
+    h1 { font-size: min(11.15vw, 68px); line-height: 1.04; letter-spacing: -.045em }
+    .lead { margin: 23px 0 0 }
+    .actions { margin-top: 24px; gap: clamp(13px, 5vw, 26px) }
+    .actions .button, .actions .text-link { font-size: clamp(13px, 3.6vw, 16px); gap: 6px }
+    .actions .button { padding: 14px clamp(13px, 4.1vw, 23px) }
+    .portrait { width: 95%; max-width: 407px; margin: 38px auto 0 }
+  }
+  @media(max-width: 365px) {
+    .actions { gap: 10px }
+    .actions .button, .actions .text-link { font-size: 12px; gap: 3px }
+    .actions .button { padding: 11px; min-height: 46px }
+    .actions :global(svg) { width: 17px }
+  }
+</style>

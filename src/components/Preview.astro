@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { localize } from '../data/routes';
+const { t } = localize(Astro.url);
+import type { Project } from '../data/projects';
+interface Props { project: Project; eager?: boolean }
+const { project, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+<div class="preview" style={{ backgroundColor: project.color }}>
+  <div class="browser">
+    <div class="chrome"><i></i><i></i><i></i></div>
+    <Image alt={t(`Strona ${project.title} na komputerze`, `${project.title} on desktop`)} src={project.desktop} widths={[360, 540, 800, 1080, 1360]} sizes="(max-width: 760px) 67vw, (max-width: 1466px) 34vw, 500px" format="webp" quality={83} loading={loading} />
+  </div>
+  <div class="phone">
+    <Image alt={t(`Strona ${project.title} na telefonie`, `${project.title} on mobile`)} src={project.mobile} widths={[120, 180, 260, 390]} sizes="(max-width: 760px) 16vw, (max-width: 1466px) 8vw, 120px" format="webp" quality={83} loading={loading} />
+  </div>
+</div>
+<style>
+  .preview { position: relative; overflow: hidden; border-radius: 20px; aspect-ratio: 1.49; isolation: isolate; container-type: inline-size }
+  .browser, .phone { position: absolute; overflow: hidden; transition: transform .48s cubic-bezier(.2,.8,.2,1) }
+  .browser { width: 76%; top: 10%; left: 7%; background: white; border-radius: 1.6cqw; box-shadow: 0 3cqw 6cqw -2cqw #14222550, 0 1cqw 2cqw #14222515 }
+  .chrome { display: flex; padding: 1.25cqw 1.7cqw; gap: .55cqw }
+  i { width: .84cqw; aspect-ratio: 1; background: #d3d5d4; border-radius: 50% }
+  .phone {
+    width: 19%; right: 7%; bottom: 7%; border: .7cqw solid #1c1c1c;
+    background: #1c1c1c; border-radius: 2.5cqw; box-shadow: 0 1.7cqw 3cqw #121c1d47, 0 0 0 .1cqw #fff9;
+  }
+  img { width: 100% }
+  @media (hover: hover) {
+    :global(a:hover) .browser { transform: translateY(-2%) }
+    :global(a:hover) .phone { transform: translateY(-4%) rotate(2deg) }
+  }
+  @media (max-width: 760px) { .preview { border-radius: 15px } }
+</style>

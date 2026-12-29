@@ -1,0 +1,21 @@
+---
+import { localize } from '../data/routes';
+const { links, t } = localize(Astro.url);
+---
+<a class="brand" href={links.home} aria-label={t('gronka.pl – strona główna', 'gronka.pl – home')}>&lt;gronka<span>/</span>&gt;</a>
+<style>
+  .brand {
+    display: inline-block;
+    font: 400 clamp(2rem, 3vw, 2.5rem)/1 'Roboto Condensed', sans-serif;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+    padding-bottom: .07em;
+  }
+  .brand span {
+    display: inline-block;
+    color: var(--green);
+    -webkit-text-stroke: .035em currentColor;
+    transition: transform .2s;
+  }
+  .brand:hover span { transform: skewX(-8deg) }
+</style>

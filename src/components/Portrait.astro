@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/caveat';
+import { Image } from 'astro:assets';
+import author from '../assets/author.jpg';
+---
+<div class="art">
+  <!-- The outline uses the original photo's 1360 × 2048 coordinates. -->
+  <svg width="0" height="0" class="clip" aria-hidden="true">
+    <defs>
+      <clipPath id="portrait" clipPathUnits="objectBoundingBox">
+        <path transform="scale(.000735294118 .00048828125)" d="
+          M249 1460 Q246 1415 258 1357 Q225 1349 230 1333 Q248 1300 250 1252
+          Q224 1266 196 1258 L178 1249 Q172 1247 175 1227
+          L167 1151 Q159 1082 157 1026 Q155 969 166 930 L167 911 L172 902
+          Q176 879 194 864 L214 851 L250 830 Q257 825 278 826 L302 813 L314 809
+          Q315 802 334 805 L344 796 L362 781 L377 773 L390 764 L381 730
+          Q364 715 351 691 Q337 695 332 679 L320 649 Q301 619 302 606 Q303 595 315 599
+          Q297 552 294 517 L282 498 L276 477 L273 484 L273 469 L268 470
+          Q272 457 286 440 L291 426 L307 410 L299 414 L320 399 L332 393
+          L324 393 L355 380 L366 374 L379 376 L403 367 L398 365 L425 366 L445 361
+          L441 366 L467 367 L479 379 L489 381 L496 393 L505 394 L518 404
+          L523 417 L525 438 Q530 440 532 458 L536 475 L554 529
+          Q565 514 577 526 Q586 533 581 570 L584 608 Q584 632 562 629
+          Q561 675 569 734 Q578 737 592 751 L607 757 L624 758 L651 763 L657 769
+          Q698 772 716 767 L736 774 L748 774 L758 777 L767 772 L777 783
+          Q789 784 810 802 Q829 804 839 829 L877 910 Q895 973 913 1007 L926 1052
+          Q948 1091 953 1115 Q953 1142 927 1157 Q918 1208 902 1213 Q895 1218 882 1218 L846 1229
+          Q829 1277 851 1294 Q870 1316 867 1345 Q884 1386 886 1419 L890 1460 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+  <svg class="paint" viewBox="0 0 640 530" fill="currentColor" aria-hidden="true">
+    <path d="M56 257C113 201 334 73 458 36c36-11 59 0 74 28 18 33 4 57-21 77l-100 79
+      c75-36 144-64 176-49 27 12 50 61 24 96-20 27-85 74-148 119 50-17 127-47 151-19
+      18 22 17 51-6 69l-160 131H188l83-89-181 66c-59 15-92-54-56-95l149-136
+      -75 35c-31 13-65 3-76-29-8-23 0-43 24-62Z" />
+  </svg>
+  <div class="photo">
+    <Image src={author} alt="Michał Gronka" widths={[540, 860, 1100, 1360]} sizes="(max-width: 760px) 106vw, (max-width: 1466px) 56vw, 820px" loading="eager" fetchpriority="high" quality={78} format="webp" />
+  </div>
+  <div class="signature hand" aria-hidden="true">
+    Michał Gronka
+    <svg viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M93 3C85 36 42 46 40 29C38 14 67 21 51 46C41 61 23 62 5 57"/>
+      <path d="M19 48 4 57 16 70" />
+    </svg>
+  </div>
+  <svg class="rays" viewBox="0 0 68 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round">
+    <path d="M48 38 25 15M62 27 58 4M32 56 5 51"/>
+  </svg>
+</div>
+<style>
+  .art { position: relative; aspect-ratio: 620/592; width: 100%; isolation: isolate; container-type: inline-size }
+  .clip { position: absolute }
+  .paint { position: absolute; width: 111%; max-width: none; left: -5%; bottom: -6%; color: var(--green) }
+  .photo { width: 74%; aspect-ratio: 800/1030; position: absolute; bottom: 0; left: 14%; overflow: hidden }
+  .photo img {
+    width: 170%;
+    max-width: none;
+    position: absolute;
+    left: -19.25%;
+    top: -34%;
+    clip-path: url(#portrait);
+    filter: grayscale(1) contrast(1.07) brightness(1.08);
+  }
+  .signature {
+    position: absolute;
+    right: 3%;
+    top: 6%;
+    font-size: 5.75cqw;
+    transform: rotate(7deg);
+    white-space: nowrap;
+  }
+  .signature svg { position: absolute; width: 53%; left: -19%; top: 100%; transform: rotate(-1deg) }
+  .rays { position: absolute; width: 10%; top: 3%; left: 14%; transform: rotate(-9deg) }
+</style>

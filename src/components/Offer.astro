@@ -1,0 +1,94 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Plus from '@lucide/astro/icons/plus';
+import { money, price, sites } from '../data/pricing';
+import { packages } from '../data/business';
+import { localize } from '../data/routes';
+const { t, en, links } = localize(Astro.url);
+const options = [
+  {
+    label: t(sites[0].title, sites[0].english),
+    price: price(sites[0], 0, en),
+    description: t('Jedna strona z ofertą, zdjęciami i kontaktem. Dobra na start, gdy chcesz pokazać jedną usługę i ułatwić klientom rezerwację terminu.', 'Your offer, photos and contact details on one page. A good fit for a single service or a holiday rental that takes bookings by phone.'),
+  },
+  {
+    label: t(sites[1].title, sites[1].english),
+    price: price(sites[1], 0, en),
+    description: t('Oddzielne podstrony dla usług, realizacji i informacji o firmie. Każdą usługę możesz pokazać klientowi pod własnym adresem.', 'Separate pages for services, projects and your business. Send clients a direct link to the service they need.'),
+  },
+  {
+    label: t('Rozbudowany serwis', 'Custom website'),
+    price: t('wycena indywidualna', 'custom quote'),
+    description: t('Więcej podstron, blog lub nietypowe funkcje. Przy większym zakresie prac koszt może sięgnąć 10 000 zł netto.', 'For larger sites, blogs or custom features, the project cost can reach PLN 10,000 before VAT.'),
+  },
+];
+---
+<section id="services" class="section">
+  <div class="wrap offer" id="individual-pricing">
+    <div class="summary">
+      <p class="eyebrow">{t('Oferta i ceny', 'Services and pricing')}</p>
+      <h2>{t('Ile kosztuje strona internetowa?', 'How much does a website cost?')}</h2>
+      <p class="lead">
+        {t('W cenie dostajesz projekt, kod, wersję mobilną i podstawy SEO. Przed publikacją testuję stronę na telefonie i komputerze.', 'Design, source code, a mobile layout and SEO essentials are included. I test your site on phones and computers before launch.')}
+      </p>
+      <p>{t('Za wykonanie płacisz raz. Podane kwoty są orientacyjne i nie zawierają VAT.', 'You pay once for the build. Estimates are in Polish złoty (PLN) and exclude VAT.')}</p>
+      <div class="actions">
+        <a class="button dark-button" href={links.pricing}>{t('Kalkulator kosztów', 'Cost calculator')} <ArrowRight size={20} /></a>
+        <a class="text-link" href={links.guide}>{t('Jaką stronę wybrać?', 'Compare website types')} <ArrowUpRight size={19} /></a>
+      </div>
+    </div>
+    <div class="prices">
+      {options.map(({ label, price, description }) => (
+        <article>
+          <div class="line"><h3>{label}</h3><span>{price}</span></div>
+          <p>{description}</p>
+        </article>
+      ))}
+      <details id="pricing">
+        <summary>
+          <span>{t('Opieka po wdrożeniu', 'Website care')} <small>{t('Opcjonalnie od 99 zł netto miesięcznie', 'Optional, from PLN 99 per month excl. VAT')}</small></span>
+          <Plus class="toggle" />
+        </summary>
+        <div class="packages">
+          {packages.map(({ name, price, details, english }) => (
+            <article>
+              <div class="line"><h3>{name}</h3><span>{price ? money(price, en) + t(' netto / mies.', ' / month') : t('wycena indywidualna', 'custom quote')}</span></div>
+              <p>{t(details, english)}</p>
+              <a class="text-link" href="#contact" data-tier={name}>{t('Zapytaj o pakiet', 'Ask about')} {name}<ArrowUpRight size={18}/></a>
+            </article>
+          ))}
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<style>
+  .offer { display: grid; grid-template-columns: 35% 56%; justify-content: space-between; align-items: start }
+  .summary .lead { margin: 24px 0 16px }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 30px }
+  .actions .button { padding-inline: 21px; gap: 12px }
+  .summary > p:not(.eyebrow), article p { color: var(--muted) }
+  .line, summary { display: flex; justify-content: space-between; align-items: center; gap: 14px }
+  article { padding: 29px 0; border-top: 1px solid #c9cdc2 }
+  article h3, summary { font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -.04em; font-weight: 650 }
+  .line span { text-align: right; letter-spacing: -.025em; font-weight: 620; font-size: clamp(16px, 1.35vw, 20px) }
+  article p { margin-top: 13px; max-width: 62ch; line-height: 1.65 }
+  details { background: #e7f0e7; border-radius: 18px; margin-top: 8px; padding: 0 clamp(16px, 2vw, 32px); scroll-margin-top: 20px }
+  summary { line-height: 1.2; padding-block: 25px }
+  small { display: block; font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: -.015em; margin-top: 7px }
+  .packages article { padding-block: 24px 14px }
+  .packages h3 { font-size: 21px }
+  .packages .line span { font-size: 16px }
+  .packages .text-link { font-size: 15px; margin-top: 6px }
+  @media(min-width: 901px) and (min-height: 700px) { .summary { position: sticky; top: calc(var(--header) + 32px) } }
+  @media(max-width: 900px) { .offer { grid-template-columns: 1fr; gap: 42px } }
+  @media(max-width: 580px) {
+    .prices > article .line { display: grid; gap: 9px }
+    .line span { text-align: left }
+    .packages .line span { text-align: right; font-size: 14px }
+    .prices > article h3 { font-size: 23px }
+    article { padding-block: 23px }
+    .actions { margin-top: 24px }
+  }
+</style>

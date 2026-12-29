@@ -1,0 +1,16 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { localize } from '../data/routes';
+const { t, links } = localize(Astro.url);
+---
+<aside>
+  <div class="wrap">
+    <h2>{t('Planujesz podobną stronę?', 'Have a similar project in mind?')}</h2>
+    <a class="button dark-button" href={links.home + '#contact'}>{t('Zapytaj o wycenę', 'Get a free quote')} <ArrowUpRight size={22} /></a>
+  </div>
+</aside>
+<style>
+  aside { background: var(--green) }
+  .wrap { display: flex; padding-block: clamp(42px, 5vw, 74px); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px }
+  h2 { font-size: clamp(30px, 3.75vw, 54px) }
+</style>

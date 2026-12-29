@@ -1,0 +1,196 @@
+---
+import { business, packages } from '../data/business';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Phone from '@lucide/astro/icons/phone';
+import { localize } from '../data/routes';
+const { t, lang, links } = localize(Astro.url);
+const preview = import.meta.env.MODE === 'preview' || import.meta.env.DEV;
+---
+<section class="section" id="contact">
+  <div class="wrap contact">
+    <div>
+      <p class="eyebrow">{t('Bezpłatna wycena', 'Free quote')}</p>
+      <h2>{t('Opowiedz mi o swojej firmie.', 'Tell me about your business.')}</h2>
+      <p class="lead">
+        {t('Czym się zajmujesz? Co klient ma zrobić po wejściu na stronę? Napisz kilka zdań, a odpowiem w ciągu 24 godzin.', 'What do you do? What would you like visitors to do on your site? Send me a few lines and I’ll reply within 24 hours.')}
+      </p>
+      <a class="call" href={`tel:${business.telephone}`}><Phone size={25} />{business.phone}</a>
+    </div>
+    <div class="panel">
+      <form method="post" action={preview ? '#contact' : 'https://formspree.io/f/mrevbrqw'}>
+        <input type="hidden" name="language" value={lang} />
+        <p class="wide estimate" hidden>
+          <strong></strong>
+          <a href={links.pricing}>{t('Zmień wybór', 'Change selection')}</a>
+        </p>
+        <label>{t('Imię lub firma', 'Name or business')}
+          <input required name="name" autocomplete="name" placeholder={t('Jan Kowalski', 'Alex Smith')} maxlength="160" pattern={String.raw`.*\S.*`} />
+        </label>
+        <label>{t('Adres e-mail', 'Email address')}
+          <input required name="email" type="email" autocomplete="email" placeholder={t('jan@firma.pl', 'alex@example.com')} maxlength="254" />
+        </label>
+        <label>{t('Telefon', 'Phone')} <span>({t('opcjonalnie', 'optional')})</span>
+          <input name="phone" type="tel" autocomplete="tel" placeholder="+48 000 000 000" maxlength="40" />
+        </label>
+        <label>{t('Zakres współpracy', 'Project type')}
+          <select name="tier">
+            <option value="Strona www">{t('Strona internetowa', 'Website')}</option>
+            {packages.map(({ name }) => <option data-plan={name} value={`Strona www + Pakiet ${name}`}>{t('Strona + pakiet', 'Website +')} {name}</option>)}
+            <option value="Inne pytanie">{t('Inne pytanie', 'Other enquiry')}</option>
+          </select>
+        </label>
+        <label class="wide">{t('Wiadomość', 'Message')}
+          <textarea required name="message" rows="4" placeholder={t('Potrzebuję strony dla…', 'I need a website for…')} maxlength="5000"></textarea>
+        </label>
+        <label class="wide">{t('Skąd znasz moją ofertę?', 'How did you find me?')} <span>({t('opcjonalnie', 'optional')})</span>
+          <select name="source">
+            <option value="">{t('Wybierz odpowiedź', 'Select an answer')}</option>
+            <option value="search">{t('Google lub inna wyszukiwarka', 'Google or another search engine')}</option>
+            <option value="referral">{t('Polecenie', 'Personal recommendation')}</option>
+            <option value="client">{t('Link na stronie klienta', 'Link on a client’s website')}</option>
+            <option value="social">{t('Media społecznościowe', 'Social media')}</option>
+            <option value="other">{t('Inne źródło', 'Other')}</option>
+          </select>
+        </label>
+        <p class="wide info">{t('Dane wykorzystam do odpowiedzi na zapytanie. Informacja o źródle pomoże mi ocenić, skąd trafiają do mnie klienci.', 'I’ll use your details to respond. The optional answer helps me understand how people find my work.')} <a href={links.privacy}>{t('Polityka prywatności', 'Privacy policy')}</a></p>
+        <p role="alert" class="wide error" hidden>{t('Nie udało się potwierdzić wysyłki. Spróbuj ponownie lub zadzwoń pod numer', 'I couldn’t confirm delivery. Please try again or call')} <a href={`tel:${business.telephone}`}>{business.phone}</a>.</p>
+        {preview && <p class="wide info">{t('Podgląd lokalny. Możesz przetestować formularz bez wysyłania wiadomości.', 'Local preview. You can test this form without sending a message.')}</p>}
+        <button type="submit" class="wide button dark-button"><span>{t('Wyślij wiadomość', 'Send message')}</span> <ArrowUpRight size={22} /></button>
+      </form>
+      <div class="confirmation" tabindex="-1" hidden>
+        <h3>{preview ? t('Test zakończony', 'Test complete') : t('Dziękuję za wiadomość!', 'Thanks for your message!')}</h3>
+        <p>{preview ? t('To symulacja. Wiadomość została na Twoim urządzeniu.', 'This was a simulation. Your message stayed on your device.') : t('Wiadomość została wysłana. Odpowiem w ciągu 24 godzin.', 'Your message has been sent. I’ll respond within 24 hours.')}</p>
+        <button type="button" class="button dark-button">{t('Napisz ponownie', 'Write again')}</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { plans, price, sites } from '../data/pricing';
+  import { localize } from '../data/routes';
+  import { measure } from '../lib/events';
+  const { en, links, t } = localize(new URL(location.href));
+  const form = document.querySelector<HTMLFormElement>('#contact form')!;
+  const tier = form.querySelector<HTMLSelectElement>('[name="tier"]')!;
+  const button = form.querySelector('button')!;
+  const label = button.querySelector('span')!;
+  const error = form.querySelector<HTMLElement>('.error')!;
+  const confirmation = document.querySelector<HTMLElement>('#contact .confirmation')!;
+  const message = form.querySelector('textarea')!;
+
+  const summary = form.querySelector<HTMLElement>('.estimate')!;
+  const selection = new URLSearchParams(location.search);
+  const site = sites.find(item => item.id === selection.get('projekt'));
+  if (site) {
+    for (const option of tier.options) {
+      if (option.value.startsWith('Strona www')) {
+        option.textContent = t(site.title, site.english) + (option.dataset.plan ? ' + ' + option.dataset.plan : '');
+        option.value = option.value.replace('Strona www', site.title);
+      }
+    }
+    const plan = Array.from(tier.options).find(option => option.dataset.plan === selection.get('opieka'));
+    if (plan) tier.value = plan.value;
+    const showEstimate = () => {
+      const current = tier.selectedOptions[0];
+      const support = plans.find(item => item.id === (current.dataset.plan || 'bez'));
+      summary.hidden = !support || current.value === 'Inne pytanie';
+      if (summary.hidden || !support) return;
+      summary.querySelector('strong')!.textContent = t('Pierwszy rok · ', 'First year · ') + price(site, support.monthly, en) + t(' netto', ' excl. VAT');
+      summary.querySelector('a')!.href = links.pricing + '?projekt=' + site.id + '&opieka=' + support.id;
+    };
+    showEstimate();
+    tier.addEventListener('change', showEstimate);
+    window.addEventListener('pageshow', showEstimate);
+    form.addEventListener('reset', () => queueMicrotask(showEstimate));
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-tier]').forEach(link => {
+    link.addEventListener('click', () => {
+      const plan = Array.from(tier.options).find(option => option.dataset.plan === link.dataset.tier);
+      if (plan) tier.value = plan.value;
+      tier.dispatchEvent(new Event('change'));
+      confirmation.hidden = true;
+      form.hidden = false;
+    });
+  });
+  message.addEventListener('input', () => {
+    message.setCustomValidity(message.value.trim() ? '' : t('Napisz kilka słów o projekcie.', 'Please tell me a little about your project.'));
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    label.textContent = t('Wysyłanie…', 'Sending…');
+    error.hidden = true;
+    try {
+      if (form.getAttribute('action') === '#contact') {
+        measure('form_demo');
+      } else {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (!response.ok) throw new Error('Formspree');
+        measure('form_success');
+      }
+      form.reset();
+      form.hidden = true;
+      confirmation.hidden = false;
+      confirmation.focus();
+    } catch {
+      measure('form_error');
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+      label.textContent = t('Wyślij wiadomość', 'Send message');
+    }
+  });
+  confirmation.querySelector('button')!.addEventListener('click', () => {
+    confirmation.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLInputElement>('[name="name"]')!.focus();
+  });
+</script>
+<style>
+  #contact { background: var(--green) }
+  .eyebrow:before { background: var(--ink) }
+  .contact { display: grid; grid-template-columns: 39% 54%; align-items: start; justify-content: space-between }
+  h2 { font-size: clamp(42px, 5vw, 75px); letter-spacing: -.06em; line-height: 1.03; text-wrap: initial }
+  .lead { color: #303827; margin: 24px 0 34px; max-width: 39ch }
+  .call { display: inline-flex; gap: 14px; align-items: center; font-weight: 650; letter-spacing: -.04em; font-size: clamp(24px, 2.2vw, 32px) }
+  .call:hover { text-decoration: underline; text-underline-offset: 6px }
+  .panel { padding: clamp(24px, 3.2vw, 50px); border-radius: 22px; background: white; color: var(--ink) }
+  form:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px }
+  label { font-size: 15px; font-weight: 600 }
+  label span { font-size: 13px; color: var(--muted); font-weight: 440 }
+  input, textarea, select {
+    display: block; width: 100%; background: #fafbf9; border: 1px solid #cdd1c8;
+    font-size: 16px; font-weight: 420; letter-spacing: -.02em; line-height: 1.4;
+    padding: 13px; margin-top: 7px; border-radius: 10px;
+  }
+  input, select { height: 51px }
+  select { text-overflow: ellipsis }
+  textarea { resize: vertical; min-height: 110px }
+  ::placeholder { color: #6a6e66; opacity: 1 }
+  .estimate:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: var(--green-tint); padding: 14px; border-radius: 12px; font-size: 15px }
+  .wide { grid-column: 1/-1 }
+  .info { font-size: 13px; color: var(--muted) }
+  .panel a { text-decoration: underline; text-underline-offset: 3px }
+  button:disabled { opacity: .7; cursor: wait }
+  .confirmation p { margin: 20px 0 30px }
+  .error { color: #ad291d }
+  @media(max-width: 1000px) {
+    .contact { grid-template-columns: 36% 60% }
+  }
+  @media(max-width: 900px) {
+    .contact { grid-template-columns: 1fr; gap: 34px }
+    .lead { margin: 18px 0 24px }
+  }
+  @media(max-width: 580px) {
+    form:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 17px }
+    .panel { padding: 22px 18px }
+    .call { min-height: 44px }
+  }
+</style>
