@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import { money, plans, price, sites } from '../data/pricing';
+import { netLabel, netMoney, plans, price, sites } from '../data/pricing';
 import { packages } from '../data/business';
 import { localize } from '../data/routes';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
@@ -12,12 +12,12 @@ const bronze = plans[1].monthly;
 <Layout
   breadcrumb={t('Cennik stron internetowych', 'Website pricing')}
   title={t('Ile kosztuje strona internetowa? Cennik i kalkulator | gronka.pl', 'Website Cost Calculator & Maintenance Pricing | Michał Gronka')}
-  description={t('Wizytówka od 1 000 zł, strona firmowa 2 000–4 000 zł netto. Oblicz koszt wykonania strony i 12 miesięcy opieki bez podawania danych kontaktowych.', 'Compare one-page and multi-page website prices. Calculate the cost of design, development and 12 months of optional care in PLN without entering contact details.')}
+  description={t('Wizytówka od 1 000 zł netto, strona firmowa 2 000–4 000 zł netto. Oblicz koszt wykonania strony i 12 miesięcy opieki bez podawania danych kontaktowych.', 'Compare one-page and multi-page website prices. Calculate the cost of design, development and 12 months of optional care in PLN without entering contact details.')}
 >
   <div class="wrap calculator">
     <a href={links.home + "#services"} class="text-link"><ArrowLeft size={18} /> {t('Oferta i ceny', 'Services and pricing')}</a>
     <h1>{t('Ile kosztuje strona internetowa?', 'How much does a website cost?')}</h1>
-    <p class="lead">{t('Za wizytówkę zapłacisz od 1 000 zł netto, a za stronę firmową zwykle 2 000–4 000 zł netto. Sprawdź koszt pierwszego roku z opieką lub bez niej.', 'A one-page website starts at PLN 1,000. A multi-page site typically costs PLN 2,000–4,000. Estimate your first year with or without ongoing care. All prices exclude VAT.')}</p>
+    <p class="lead">{t('Za wizytówkę zapłacisz od 1 000 zł netto, a za stronę firmową zwykle 2 000–4 000 zł netto. Sprawdź koszt pierwszego roku z opieką lub bez niej.', 'A one-page website starts at PLN 1,000 excl. VAT. A multi-page site typically costs PLN 2,000–4,000 excl. VAT. Estimate your first year with or without ongoing care.')}</p>
     <a class="text-link compare" href={links.guide}>{t('Porównaj rodzaje stron', 'Compare website types')} <ArrowRight size={18}/></a>
     <div class="choices" hidden>
       <form id="estimate">
@@ -35,7 +35,7 @@ const bronze = plans[1].monthly;
           {plans.map((plan, index) => (
             <label>
               <input type="radio" name="plan" value={plan.id} checked={index === 0}/>
-              <span>{plan.monthly ? plan.title : t(plan.title, 'No plan')}</span><small>{plan.monthly ? money(plan.monthly, en) + t(' / mies.', ' / month') : t('Samodzielnie', 'Self-managed')}</small>
+              <span>{plan.monthly ? plan.title : t(plan.title, 'No plan')}</span><small>{plan.monthly ? netMoney(plan.monthly, en) + t(' / mies.', ' / month') : t('Samodzielnie', 'Self-managed')}</small>
             </label>
           ))}
         </fieldset>
@@ -43,7 +43,7 @@ const bronze = plans[1].monthly;
       <div class="total">
         <p>{t('Szacunkowy koszt pierwszego roku', 'Estimate for the first year')}</p>
         <output form="estimate" aria-live="polite"></output>
-        <p class="sub">{t('netto', 'excl. VAT')}</p>
+        <p class="sub">{netLabel(en)}</p>
         <dl>
           <div><dt>{t('Wykonanie strony', 'Website build')}</dt><dd id="design"></dd></div>
           <div><dt>{t('Opieka przez 12 miesięcy', '12 months of care')}</dt><dd id="support"></dd></div>
@@ -55,7 +55,7 @@ const bronze = plans[1].monthly;
     <section>
       <h2>{t('Co wpływa na cenę strony?', 'What affects the price?')}</h2>
       <p>{t('Największą różnicę robi liczba różnych układów. Dziesięć usług opisanych według tego samego wzoru może wymagać mniej pracy niż trzy podstrony z osobnymi formularzami i kalendarzem rezerwacji.', 'The number of distinct layouts matters. Ten service pages using one template can take less work than three pages with separate forms and a booking calendar.')}</p>
-      <p>{t('W obu wariantach dostajesz projekt, kod, wersję mobilną, podstawy SEO i testy. Do wyceny większego serwisu przyda się lista podstron, zdjęć, tekstów i funkcji, np. płatności online. Przy takim zakresie koszt może sięgnąć 10 000 zł netto.', 'Both options include design, code, a mobile layout, basic SEO and testing. For a larger website, list the pages, content and features you need, such as online payments. A larger project can reach PLN 10,000 before VAT.')}</p>
+      <p>{t('W obu wariantach dostajesz projekt, kod, wersję mobilną, podstawy SEO i testy. Do wyceny większego serwisu przyda się lista podstron, zdjęć, tekstów i funkcji, np. płatności online. Przy takim zakresie koszt może sięgnąć 10 000 zł netto.', 'Both options include design, code, a mobile layout, basic SEO and testing. For a larger website, list the pages, content and features you need, such as online payments. A larger project can reach PLN 10,000 excl. VAT.')}</p>
       <h2>{t('Ile kosztuje utrzymanie strony?', 'How much does maintenance cost?')}</h2>
       <p>{t('Bez pakietu samodzielnie opłacasz domenę i hosting u swojego dostawcy. Jeśli wybierzesz opiekę, domena, hosting i certyfikat SSL są w cenie. W drugim roku odpada koszt wykonania strony.', 'Without a plan you pay your provider for the domain and hosting. Every care plan includes the domain, hosting and an SSL certificate. In the second year you only pay for ongoing services.')}</p>
       <div class="plans">
@@ -63,17 +63,17 @@ const bronze = plans[1].monthly;
           <div class="plan">
             <h3>{name}</h3>
             <p>{t(details, english)}</p>
-            <strong>{price ? money(price, en) + t(' miesięcznie', ' per month') : t('Wycena indywidualna', 'Custom quote')}</strong>
+            <strong>{price ? netMoney(price, en) + t(' miesięcznie', ' per month') : t('Wycena indywidualna', 'Custom quote')}</strong>
           </div>
         ))}
       </div>
-      <p>{t('Przykład dla strony firmowej z pakietem Bronze. Roczna opieka kosztuje ', 'For a multi-page website on the Bronze plan, one year of care costs ')}{money(12 * bronze, en)}{t('. Łącznie z wykonaniem strony to ', '. Including the build, the first year comes to ')}{price(sites[1], bronze, en)}{t(' netto.', ' excl. VAT.')}</p>
+      <p>{t('Przykład dla strony firmowej z pakietem Bronze. Roczna opieka kosztuje ', 'For a multi-page website on the Bronze plan, one year of care costs ')}{netMoney(12 * bronze, en)}{t('. Łącznie z wykonaniem strony to ', '. Including the build, the first year comes to ')}{price(sites[1], bronze, en)}.</p>
       <p>{t('Masz już stronę albo potrzebujesz innego zakresu?', 'Already have a site or need a different setup?')} <a class="text-link" href={links.home + '#contact'}>{t('Napisz do mnie', 'Get in touch')} <ArrowUpRight size={18}/></a></p>
     </section>
   </div>
 </Layout>
 <script>
-  import { money, plans, price, sites } from '../data/pricing';
+  import { netMoney, plans, price, priceAmount, sites } from '../data/pricing';
   import { packages } from '../data/business';
   import { localize } from '../data/routes';
   const { en, links, t } = localize(new URL(location.href));
@@ -92,12 +92,12 @@ const bronze = plans[1].monthly;
     const data = new FormData(estimate);
     const site = sites.find(item => item.id === data.get('site'))!;
     const plan = plans.find(item => item.id === data.get('plan'))!;
-    total.querySelector('output')!.value = price(site, plan.monthly, en);
+    total.querySelector('output')!.value = priceAmount(site, plan.monthly, en);
     total.querySelector('#design')!.textContent = price(site, 0, en);
-    total.querySelector('#support')!.textContent = money(plan.monthly * 12, en);
+    total.querySelector('#support')!.textContent = netMoney(plan.monthly * 12, en);
     const support = packages.find(item => item.name === plan.id);
     total.querySelector('#included')!.textContent = support
-      ? t(support.details, support.english) + t(' Od drugiego roku przy tych stawkach zapłacisz za opiekę ', ' Annual care after year one at these rates costs ') + money(plan.monthly * 12, en) + t(' netto rocznie.', ' excl. VAT.')
+      ? t(support.details, support.english) + t(' Od drugiego roku przy tych stawkach zapłacisz za opiekę ', ' Annual care after year one at these rates costs ') + netMoney(plan.monthly * 12, en) + t(' rocznie.', '.')
       : t('Dolicz koszt domeny i hostingu u wybranego przez siebie dostawcy.', 'Add the cost of your domain and hosting with your chosen provider.');
     const query = '?projekt=' + site.id + '&opieka=' + plan.id;
     total.querySelector('a')!.href = links.home + query + '#contact';
@@ -126,8 +126,8 @@ const bronze = plans[1].monthly;
   output { display: block; font-size: clamp(34px, 4vw, 59px); line-height: 1.1; color: var(--green); margin: 20px 0 2px; font-weight: 670; letter-spacing: -.055em }
   .sub, #included { color: #d4d7cf; font-size: 16px }
   dl { margin: 28px 0 20px; font-size: 16px; border-bottom: 1px solid #fff3 }
-  dl div { display: flex; justify-content: space-between; border-top: 1px solid #fff3; padding-block: 12px; gap: 14px }
-  dd { margin: 0; text-align: right; white-space: nowrap; font-weight: 620 }
+  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; border-top: 1px solid #fff3; padding-block: 12px; gap: 14px }
+  dd { margin: 0 0 0 auto; text-align: right; white-space: nowrap; font-weight: 620 }
   .button { margin-top: 28px; font-size: 16px }
   section { max-width: 850px; margin: var(--space) auto 0 }
   section p { font-size: 18px; line-height: 1.65; color: var(--muted); margin-top: 18px }
@@ -150,8 +150,7 @@ const bronze = plans[1].monthly;
     legend { font-size: 19px }
     small { font-size: 13px }
     output { font-size: min(8.15vw, 42px) }
-    dl div { gap: 7px; flex-wrap: wrap }
-    dd { margin-left: auto }
+    dl div { gap: 7px }
     .total { padding: 25px 20px }
     .total .button { font-size: 14px; padding-inline: 12px; width: 100%; gap: 4px }
   }

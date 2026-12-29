@@ -28,6 +28,14 @@ for (const file of readdirSync('dist', { recursive: true })) {
   const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
   assert(title && !titles.has(title), 'Title: ' + url);
   assert(description && !descriptions.has(description), 'Description: ' + url);
+  const text = [title, description, html]
+    .join(' ').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<[^>]+>/g, ' ')
+    .replace(/(?:&nbsp;|\s)+/g, ' ');
+  for (const match of text.matchAll(/\d+ zł(?!\p{L})|PLN \d[\d,]*(?:–[\d,]+)?/gu)) {
+    const label = lang === 'en' ? ' excl. VAT' : ' netto';
+    const rest = text.slice(match.index + match[0].length);
+    assert(rest.startsWith(label) && !rest.startsWith(label + label), 'Check net price: ' + match[0] + ' on ' + url);
+  }
   titles.add(title);
   descriptions.add(description);
   assert(html.includes('rel="canonical" href="' + url + '"'), 'Canonical: ' + url);

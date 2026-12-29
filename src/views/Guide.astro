@@ -4,7 +4,7 @@ import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Layout from '../layouts/Layout.astro';
 import { localize } from '../data/routes';
-import { sites, price } from '../data/pricing';
+import { sites, priceAmount, netLabel } from '../data/pricing';
 import { localizedProjects } from '../data/projects';
 const { en, links, t } = localize(Astro.url);
 const projects = localizedProjects(en);
@@ -41,7 +41,7 @@ const options = [
           <section>
             <p class="eyebrow">{t(site.title, site.english)}</p>
             <h2>{heading}</h2>
-            <p class="cost">{price(site, 0, en)} <small>{t('netto', 'excl. VAT')}</small></p>
+            <p class="cost">{priceAmount(site, 0, en)} <small>{netLabel(en)}</small></p>
             <div class:list={['diagram', site.id]}>
               {map.map(label => <span>{label}</span>)}
             </div>

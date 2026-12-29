@@ -95,7 +95,7 @@ const preview = import.meta.env.MODE === 'preview' || import.meta.env.DEV;
       const support = plans.find(item => item.id === (current.dataset.plan || 'bez'));
       summary.hidden = !support || current.value === 'Inne pytanie';
       if (summary.hidden || !support) return;
-      summary.querySelector('strong')!.textContent = t('Pierwszy rok · ', 'First year · ') + price(site, support.monthly, en) + t(' netto', ' excl. VAT');
+      summary.querySelector('strong')!.textContent = t('Pierwszy rok · ', 'First year · ') + price(site, support.monthly, en);
       summary.querySelector('a')!.href = links.pricing + '?projekt=' + site.id + '&opieka=' + support.id;
     };
     showEstimate();
